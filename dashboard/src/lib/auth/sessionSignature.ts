@@ -65,7 +65,7 @@ export async function verifySessionEnvelope(token?: string | null): Promise<Reco
     const parsed = JSON.parse(base64UrlDecode(payload));
     const now = Math.floor(Date.now() / 1000);
     if (!parsed || parsed.aud !== "mistblossom-dashboard" ||
-        !["discord", "token"].includes(parsed.provider) ||
+        parsed.provider !== "discord" ||
         !["admin", "moderator", "mentor", "member"].includes(parsed.role) ||
         typeof parsed.id !== "string" || !parsed.id.trim() ||
         !Number.isSafeInteger(parsed.iat) || !Number.isSafeInteger(parsed.exp) ||

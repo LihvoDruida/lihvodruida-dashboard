@@ -39,13 +39,29 @@ function load(file, mocks, expose=[]) {
   Object.defineProperty(mod.exports, '__sandbox', {value:context});
   return mod.exports;
 }
+const signature = load('dashboard/src/lib/auth/sessionSignature.ts',{'server-only':{}});
 const redirects = load('dashboard/src/lib/dashboardRedirects.ts',{'server-only':{}});
 const groups = {
   applyAccessGroupToSession: (s,g,isOwner) => ({...s, role:g.role, permissions:g.permissions, isServerOwner:Boolean(isOwner), groupName:g.name}),
-  resolveAccessGroupFromDiscord: async (_roles, userId, ownerId) => ({group:{name:'Verified',role:ownerId===userId?'admin':'member',permissions:['dashboard.view','raids.view']},isServerOwner:ownerId===userId}),
+  resolveAccessGroupFromDiscord: async (_roles, userId, ownerId) => ({group:{name:'Verified',role:ownerId===userId?'admin':'member',permissions:['dashboard.view','raids.view']},isServerOwner:ownerId===userId,matchedExplicitMapping:true}),
   hasPermission:()=>true,recordSystemAudit:async()=>true,
 };
+const reactCache = {cache:fn=>fn};
+const revoked = new Set();
+const policy = {allowServerOwner:true,roleGroupMappings:[{roleId:liveRoles[0],groupId:'verified'}]};
+const authorization = load('dashboard/src/lib/auth/authorization.ts',{
+  'server-only':{},react:reactCache,
+  '@/lib/accessGroups':{...groups,listAccessGroupsForManagement:async()=>[{id:'verified',name:'Verified',role:'member',rank:1,permissions:['dashboard.view','raids.view']}]},
+  '@/lib/authAccessPolicy':{getAuthAccessPolicy:async()=>policy},
+  '@/lib/accessGroupSchema':load('dashboard/src/lib/accessGroupSchema.ts',{}),
+  '@/lib/runtimeResilience':{withTimeout:async p=>p},
+  '@/lib/security':{logDashboardEvent:()=>{}},
+});
 const mods = {
+  'server-only':{},react:reactCache,
+  '@/lib/auth/sessionSignature':signature,
+  '@/lib/auth/authorization':authorization,
+  '@/lib/sessionRevocation':{isSessionTokenRevoked:async token=>revoked.has(token),revokeSessionToken:async token=>{revoked.add(token);}},
   'next/headers': {cookies:async()=>cookieJar},
   '@/lib/discordAdmin': {
     fetchDiscordGuildMemberSnapshot:async()=> {cachedCalls++;if(mode === 'missing') throw Error('Discord API 404: missing');if(mode==='error')throw Error('Discord API 500: down');if(mode==='quota')throw Error('Quota exceeded');return {roleIds:liveRoles,displayName:'Verified Member', joinedAt:'2026-01-01'};},
@@ -87,6 +103,15 @@ test('session HMAC: expiration, future issuance, invalid role/audience rejected'
  for (const delta of [{exp:1},{iat:Math.floor(Date.now()/1000)+500},{role:'owner'},{aud:'different'}]) {
    const token=signPayload({...basePayload(),...delta});
    assert.equal(await auth.verifySessionToken(token),null);
+ }
+});
+test('session: correctly signed cookies of retired sign-in methods are rejected',async()=>{
+ reset();
+ for(const provider of ['token','github',undefined]){
+  const token=signPayload({...basePayload(),provider});
+  assert.equal(await signature.verifySessionEnvelope(token),null,String(provider));
+  cookieJar.set(auth.SESSION_COOKIE,token);
+  assert.equal(await auth.getSession({live:true}),null,String(provider));
  }
 });
 test('OAuth state: signed state round-trip, reject tamper and expiry',async()=>{
@@ -175,7 +200,7 @@ test('newcomer role: live session reflects a role assigned during bootstrap',asy
  assert.ok((await auth.getSession({live:true})).discordRoleIds.includes('555555555555555555'));
 });
 test('impersonation: verified guild owner may continue limited simulated-group view',async()=>{
- reset();const account=uniqueSession({...unsignedSession,impersonatedBy:id});account.impersonatedBy=account.id;ownerId=account.id;
+ reset();const account=uniqueSession({...unsignedSession,groupId:'verified',impersonatedBy:id});account.impersonatedBy=account.id;ownerId=account.id;
  await auth.setSession(account);
  const current=await auth.getSession({live:true});
  assert.equal(current?.id,account.id);
@@ -183,7 +208,7 @@ test('impersonation: verified guild owner may continue limited simulated-group v
 });
 test('protected routes: application management and every OAuth-allowed private landing remain gated',()=>{
  const proxy=load('dashboard/src/proxy.ts',{
-  'next/server':{NextResponse:{}},
+  'next/server':{NextResponse:{}},'@/lib/auth/sessionSignature':signature,'@/lib/siteBridgeAuth':{hasSiteBridgeToken:()=>false},
   '@/lib/security':{
     forbiddenResponse:()=>{},getCanonicalDashboardOrigin:()=> 'https://example.invalid',getRequestHost:()=> 'example.invalid',
     isAllowedHost:()=> true,isLocalHost:()=>false,logDashboardEvent:()=>{},noStoreHeaders:()=>({}),verifyTrustedOrigin:()=>true,
@@ -194,11 +219,11 @@ test('protected routes: application management and every OAuth-allowed private l
    '@/lib/clientToasts':{dispatchDashboardToast:()=>{}},
    'react/jsx-runtime':{jsx:()=>null,jsxs:()=>null},
  },['isProtectedPath']);
- for(const route of ['/','/applications','/applications/123','/dashboard','/admin','/guild','/profile','/profiles','/raids','/polls','/roster','/discord/static','/content']){
+ for(const route of ['/applications','/applications/123','/dashboard','/profile','/profiles','/raids/new','/raids/bench-priority','/raids/abc/edit','/polls/new','/polls/abc/edit','/guild/abc','/roster','/discord/static','/content']){
   assert.equal(proxy.__isProtectedPagePath(route),true,`proxy: ${route}`);
   assert.equal(guard.__isProtectedPath(route),true,`client: ${route}`);
  }
- for(const route of ['/login','/privacy','/terms','/static/accept']){
+ for(const route of ['/','/raids','/raids/abc','/guild','/polls','/polls/abc','/login','/privacy','/terms','/static/accept']){
   assert.equal(proxy.__isProtectedPagePath(route),false,`public proxy: ${route}`);
   assert.equal(guard.__isProtectedPath(route),false,`public client: ${route}`);
  }
@@ -233,7 +258,7 @@ test('OAuth start: two browser tabs preserve both signed nonce flows',async()=>{
  assert.equal(nonces.length,2);
  assert.ok(nonces.includes(one.nonce) && nonces.includes(two.nonce));
 });
-test('proxy: cross-origin logout POST rejected; unauthenticated applications redirected',()=>{
+test('proxy: cross-origin logout POST rejected; unauthenticated applications redirected',async()=>{
  reset();
  class Response {
   constructor(url,status){this.url=String(url);this.status=status;this.headers=new Headers();this.cookies={set:()=>{}};}
@@ -242,7 +267,7 @@ test('proxy: cross-origin logout POST rejected; unauthenticated applications red
   static json(body,init={}){return Object.assign(new Response('',init.status||200),{body});}
  }
  const proxy=load('dashboard/src/proxy.ts',{
-  'next/server':{NextResponse:Response},
+  'next/server':{NextResponse:Response},'@/lib/auth/sessionSignature':signature,'@/lib/siteBridgeAuth':{hasSiteBridgeToken:()=>false},
   '@/lib/security':{
     forbiddenResponse:message=>({status:403,message}),getCanonicalDashboardOrigin:()=> 'https://guild.example',
     getRequestHost:()=> 'guild.example',isAllowedHost:()=>true,isLocalHost:()=>false,logDashboardEvent:()=>{},
@@ -253,11 +278,11 @@ test('proxy: cross-origin logout POST rejected; unauthenticated applications red
    method,url:'https://guild.example'+p,nextUrl:Object.assign(new URL('https://guild.example'+p),{clone(){return new URL(this.toString());}}),
    headers:new Headers({'origin':origin,'x-mistblossom-trusted-proxy':'cloudflare'}),cookies:{get:()=>undefined}
  });
- const redirect=proxy.proxy(makeRequest('/applications?view=pending'));
+ const redirect=await proxy.proxy(makeRequest('/applications?view=pending'));
  assert.equal(redirect.status,303);
  assert.equal(new URL(redirect.url).pathname,'/login');
  assert.equal(new URL(redirect.url).searchParams.get('next'),'/applications?view=pending');
- const denied=proxy.proxy(makeRequest('/api/auth/logout','POST','https://attacker.invalid'));
+ const denied=await proxy.proxy(makeRequest('/api/auth/logout','POST','https://attacker.invalid'));
  assert.equal(denied.status,403);
 });
 test('client session: unknown HTTP 503 is an error, not a successful login',async()=>{
@@ -289,11 +314,13 @@ test('logout route: POST expires all session and OAuth cookies; GET cannot clear
  '@/lib/security':{logDashboardEvent:()=>{},noStoreHeaders:()=>({'cache-control':'no-store'}),applyNoStoreHeaders:()=>{}},
  '@/lib/apiRoute':{appBaseUrl:request=>'https://example.invalid'}
  });
- await auth.setSession(uniqueSession());const existing=await auth.getStoredSession();assert.ok(existing);
+ await auth.setSession(uniqueSession());const existing=await auth.getStoredSession();assert.ok(existing);const copied=cookieJar.get(auth.SESSION_COOKIE).value;
  const get=await route.GET({headers:new Map(),url:'https://example.invalid/api/auth/logout'});
  assert.equal(get.status,405);assert.ok(await auth.getStoredSession());
  const post=await route.POST({headers:new Map([['x-dashboard-action','logout'],['accept','application/json']]),url:'https://example.invalid/api/auth/logout'});
  assert.equal(post.status,200);assert.equal(post.body.signedOut,true);
  assert.equal(await auth.getStoredSession(),null);
+ cookieJar.set(auth.SESSION_COOKIE,copied);
+ assert.equal(await auth.getStoredSession(),null,'a copied cookie must stay revoked after logout');
  for(const name of [auth.SESSION_COOKIE,auth.LEGACY_SESSION_COOKIE,auth.OAUTH_STATE_COOKIE,auth.LEGACY_OAUTH_STATE_COOKIE,mods['@/lib/authCookieNames'].BNET_OAUTH_STATE_COOKIE,mods['@/lib/authCookieNames'].LEGACY_BNET_OAUTH_STATE_COOKIE]) assert.equal(set.get(name)?.opts?.maxAge,0,name);
 });

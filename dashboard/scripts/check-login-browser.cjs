@@ -67,6 +67,18 @@ async function start({ ownerKey = false, discord = true, rules = false } = {}) {
  await check('reduced motion removes animated sign-in transitions',async()=>{await page.emulateMedia({reducedMotion:'reduce'});await visit();const duration=await button().evaluate(el=>getComputedStyle(el).transitionDuration);assert.ok(duration.split(',').every(value=>parseFloat(value)<=0.001));assert.equal(await page.locator('.login-background video').evaluateAll(items=>items.every(v=>!v.hasAttribute('src'))),true);await page.emulateMedia({reducedMotion:'no-preference'});});
  await check('login does not initialize the decorative starfield canvas',async()=>{await page.waitForFunction(()=>Array.from(document.scripts).some(script=>script.src.includes('dashboard-starfield.js')));assert.equal(await page.locator('#site-starfield').count(),0);});
  await check('a leftover owner key opens no second sign-in method',async()=>{await start({ownerKey:true});await visit();assert.equal(await page.locator('form,input,details').count(),0);const response=await page.request.post(base+'/api/auth/login',{headers:{origin:base},form:{token:'fixture-only-emergency-key-32-chars'},maxRedirects:0});assert.ok(response.status()>=300,'retired route answered '+response.status());assert.equal(/session=[^;]/.test(response.headers()['set-cookie']||''),false);observations.retiredLoginStatus=response.status();});
+ await check('a guest returning to a public page is not sent to sign-in',async()=>{
+  const guest=await browser.newPage();let sessionChecks=0;
+  try{
+   await guest.clock.install();guest.on('request',request=>{if(new URL(request.url()).pathname==='/api/auth/session')sessionChecks++;});
+   const response=await guest.goto(base+'/raids',{waitUntil:'load'});assert.equal(response.status(),200);assert.equal(new URL(guest.url()).pathname,'/raids');
+   await guest.waitForFunction(()=>sessionStorage.getItem('mistblossom:dashboard:last-auth-check'));
+   await guest.clock.fastForward(60_000);await guest.evaluate(()=>window.dispatchEvent(new Event('focus')));await guest.waitForTimeout(400);
+   assert.equal(new URL(guest.url()).pathname,'/raids');assert.equal(sessionChecks,0);
+   const reloaded=guest.waitForEvent('load');await guest.evaluate(()=>window.dispatchEvent(new StorageEvent('storage',{key:'mistblossom:dashboard:logout',newValue:'1'})));await reloaded;
+   assert.equal(new URL(guest.url()).pathname,'/raids');
+  }finally{await guest.close();}
+ });
  await check('missing OAuth configuration displays an explicit unavailable state',async()=>{await start({discord:false});await visit();assert.equal(await button().count(),0);await page.getByRole('alert').filter({hasText:'Вхід через Discord тимчасово недоступний.'}).waitFor();assert.equal(await page.locator('nav:visible').count(),0);});
  await check('production login only requests local assets',()=>{assert.deepEqual(errors,[]);assert.ok(requests.every(url=>url.startsWith(base)),requests.filter(url=>!url.startsWith(base)).join('\n'));});
  if(videoDirectory){

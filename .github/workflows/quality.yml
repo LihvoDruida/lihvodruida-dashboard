@@ -32,6 +32,8 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fontconfig fonts-dejavu-core
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
+      # Outside build:ci because the Docker build context has no qa/ directory.
+      - run: node --test ../qa/independent-auth-lifecycle.cjs
       - run: npm run build:ci
 
   database:
