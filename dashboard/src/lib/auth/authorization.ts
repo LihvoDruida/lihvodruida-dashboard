@@ -17,13 +17,10 @@ const readAuthorizationSnapshot = cache(async () => {
 });
 
 export async function refreshSessionAuthorization(session: DashboardSession | null): Promise<DashboardSession | null> {
-  if (!session || session.provider === "github") return null;
+  // Discord is the only sign-in method; cookies of retired methods grant nothing.
+  if (!session || session.provider !== "discord") return null;
   try {
     const [groups, policy] = await readAuthorizationSnapshot();
-    if (session.provider === "token") {
-      if (!policy.allowEmergencyTokenLogin || !process.env.ADMIN_DASHBOARD_TOKEN) return null;
-      return { ...session, role: "admin", isServerOwner: false, permissions: [...DASHBOARD_PERMISSION_KEYS] };
-    }
     if (session.impersonatedBy) {
       const group = groups.find(group => group.id === session.groupId);
       return group?.permissions.includes("dashboard.view")

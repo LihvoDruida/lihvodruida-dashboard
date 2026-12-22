@@ -132,7 +132,6 @@ const ENV_STATUS: Array<{ key: string; label: string; required: boolean; minLeng
   { key: "BATTLENET_CLIENT_ID", label: "Battle.net Client ID", required: false },
   { key: "BATTLENET_CLIENT_SECRET", label: "Battle.net Client Secret", required: false, minLength: 16 },
   { key: "RAIDERIO_ACCESS_KEY", label: "Ключ Raider.IO", required: false },
-  { key: "ADMIN_DASHBOARD_TOKEN", label: "Аварійний вхід власника", required: false, minLength: 32 },
 ];
 
 export function envStatus(env: NodeJS.ProcessEnv = process.env): EnvStatus[] {

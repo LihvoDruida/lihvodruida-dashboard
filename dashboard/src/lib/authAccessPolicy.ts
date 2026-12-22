@@ -35,7 +35,6 @@ export type AuthAccessPolicy = {
   enabled: boolean;
   requireConfiguredRole: boolean;
   allowServerOwner: boolean;
-  allowEmergencyTokenLogin: boolean;
   requiredRoleIds: string[];
   roleGroupMappings: DiscordSiteRoleMapping[];
   updatedAt?: string | null;
@@ -81,7 +80,6 @@ function defaultAuthAccessPolicy(): AuthAccessPolicy {
     enabled: true,
     requireConfiguredRole: true,
     allowServerOwner: true,
-    allowEmergencyTokenLogin: false,
     requiredRoleIds: [],
     roleGroupMappings: [],
     updatedAt: null,
@@ -144,7 +142,6 @@ export async function setAuthAccessPolicy(input: {
   enabled?: unknown;
   requireConfiguredRole?: unknown;
   allowServerOwner?: unknown;
-  allowEmergencyTokenLogin?: unknown;
   requiredRoleIds?: unknown;
   requiredRoleIdsText?: unknown;
   roleGroupMappings?: unknown;
@@ -178,7 +175,6 @@ export async function setAuthAccessPolicy(input: {
       enabled: nextPolicy.enabled,
       requireConfiguredRole: nextPolicy.requireConfiguredRole,
       allowServerOwner: nextPolicy.allowServerOwner,
-      allowEmergencyTokenLogin: nextPolicy.allowEmergencyTokenLogin,
       requiredRoleIds: nextPolicy.requiredRoleIds,
       roleGroupMappings: nextPolicy.roleGroupMappings,
       updatedAt: FieldValue.serverTimestamp(),

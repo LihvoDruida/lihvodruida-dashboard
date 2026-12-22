@@ -2,7 +2,6 @@ import { base64UrlEncode, base64UrlDecode, sign, constantTimeEqual, verifySessio
 import "server-only";
 import { cache } from "react";
 import { refreshSessionAuthorization } from "@/lib/auth/authorization";
-import { DASHBOARD_PERMISSION_KEYS } from "@/lib/accessGroupSchema";
 import { cookies } from "next/headers";
 import {
   fetchDiscordGuildMemberSnapshot,
@@ -321,13 +320,6 @@ async function enforceNonDiscordSessionPolicy(
   if (!session || session.provider === "discord" || session.impersonatedBy)
     return session;
 
-  const policy = await getAuthAccessPolicy();
-  if (!policy.enabled) return session;
-
-  if (session.provider === "token" && policy.allowEmergencyTokenLogin) {
-    return session;
-  }
-
   logDashboardEvent("warn", "auth.non_discord_session_blocked", undefined, {
     provider: session.provider,
     userId: session.id,
@@ -403,14 +395,6 @@ export async function parseOAuthStateToken(
   } catch {
     return null;
   }
-}
-
-async function sha256Base64Url(value: string) {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(value),
-  );
-  return base64UrlEncode(new Uint8Array(digest));
 }
 
 export { createStableProfileId };
@@ -671,29 +655,4 @@ export async function getSessionUser() {
 
 export function canModerate(user: DashboardSession | null | undefined) {
   return hasPermission(user, "applications.manage");
-}
-
-export async function verifyToken(token: string) {
-  const expected = String(process.env.ADMIN_DASHBOARD_TOKEN || "").trim();
-  const provided = String(token || "").trim();
-  // Break-glass credentials are full admin credentials. Refuse weak legacy
-  // values instead of treating a short shared secret as an administrator key.
-  if (!expected || expected.length < 32 || !provided || provided.length < 32) return null;
-
-  const [expectedHash, providedHash] = await Promise.all([
-    sha256Base64Url(expected),
-    sha256Base64Url(provided),
-  ]);
-
-  if (!constantTimeEqual(expectedHash, providedHash)) return null;
-
-  return {
-    provider: "token",
-    id: "emergency-token",
-    name: "Emergency Admin",
-    login: "Emergency Admin",
-    role: "admin",
-    discordRoleIds: [],
-    permissions: [...DASHBOARD_PERMISSION_KEYS],
-  } satisfies DashboardSession;
 }

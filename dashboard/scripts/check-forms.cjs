@@ -204,9 +204,5 @@ mustContain("src/app/dashboard/access/page.tsx", [
   'name="blockedCountries"',
   'maxLength={512}',
 ]);
-mustContain("src/app/login/page.tsx", [
-  'name="token"',
-  'maxLength={512}',
-]);
 
 console.log(`[check-forms] OK — ${formCount} forms, ${controlCount} controls, ${textControlCount} text-entry controls, ${liveSubmitCount} live-submit forms checked.`);

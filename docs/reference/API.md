@@ -89,22 +89,6 @@ http://localhost:3000
 
 ---
 
-### `POST /api/auth/login`
-
-Emergency login через `ADMIN_DASHBOARD_TOKEN`.
-
-**Доступ:** публічний, але потребує правильний token.
-
-**Body:** form data.
-
-| Поле | Тип | Опис |
-|---|---:|---|
-| `token` | string | Значення `ADMIN_DASHBOARD_TOKEN`. |
-
-**Результат:** session cookie для admin fallback.
-
----
-
 ### `POST /api/auth/logout`
 
 Видаляє session cookie.

@@ -928,22 +928,12 @@ body:has(.login-screen) .app-footer--site-wide {
 }
 .login-discord-button:hover { color: var(--auth-ink); filter: brightness(1.12); }
 .login-discord-button:active { transform: translateY(1px); }
-.login-discord-button:focus-visible,
-.login-token summary:focus-visible,
-.login-token input:focus-visible,
-.login-token button:focus-visible { outline: 2px solid #ffe9b5; outline-offset: 5px; }
+.login-discord-button:focus-visible { outline: 2px solid #ffe9b5; outline-offset: 5px; }
 .login-discord-button__icon { display: grid; width: 28px; height: 28px; place-items: center; }
 .login-discord-button__icon svg { width: 26px; height: 26px; }
 .login-discord-button strong { display: block; color: inherit; font-size: 1rem; line-height: 1.3; }
 .login-discord-button small { display: block; margin-top: 3px; color: #f3d7c3; font-size: .72rem; line-height: 1.4; }
 .login-discord-button__arrow { color: #f3d58d; font-size: 1.3rem; }
-.login-token { width: 100%; padding-top: 18px; border-top: 1px solid rgb(var(--auth-gold-rgb) / 0.25); text-align: left; }
-.login-token summary { padding-block: 6px; color: #d8c69d; font-size: .85rem; cursor: pointer; }
-.login-token form { display: grid; gap: 9px; margin-top: var(--space-sm); }
-.login-token label { color: var(--auth-label); font-size: .85rem; }
-.login-token__row { display: flex; gap: 10px; }
-.login-token__row input { min-width: 0; flex: 1; border-color: rgb(var(--auth-gold-rgb) / 0.55); background: var(--auth-navy); color: var(--auth-ink); font-size: 16px; }
-.login-token__row button { flex: 0 0 auto; min-height: 46px; padding-inline: var(--space-md); }
 
 @media (max-width: 640px) {
   .login-screen {
@@ -963,8 +953,6 @@ body:has(.login-screen) .app-footer--site-wide {
   padding-inline: var(--space-sm);
   gap: 10px;
   min-height: 64px; grid-template-columns: auto minmax(0, 1fr); }
-  .login-token__row { display: grid; }
-  .login-token__row button { width: 100%; }
 }
 
 @media (max-height: 600px) and (min-width: 641px) {

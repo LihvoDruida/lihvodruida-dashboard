@@ -82,10 +82,6 @@ Dashboard — це приватна панель керування для гі�
 4. створює підписану server-side session cookie;
 5. створює або оновлює профіль у базі.
 
-### Emergency token login
-
-Для аварійного доступу існує `ADMIN_DASHBOARD_TOKEN`. Це fallback для адміна, який потрібно тримати секретним і ротувати після використання.
-
 ### GitHub OAuth
 
 У коді є fallback routes для GitHub OAuth, але основна модель доступу зараз побудована навколо Discord.

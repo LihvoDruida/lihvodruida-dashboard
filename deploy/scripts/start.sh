@@ -276,15 +276,8 @@ else
   ok "Rules token HMAC використовує захищений fallback SESSION_SECRET"
 fi
 
-ADMIN_TOKEN_VALUE="$(env_get dashboard/.env.production ADMIN_DASHBOARD_TOKEN || true)"
-if [ -n "$ADMIN_TOKEN_VALUE" ]; then
-  if [ "${#ADMIN_TOKEN_VALUE}" -lt 32 ]; then
-    problem "ADMIN_DASHBOARD_TOKEN заданий, але коротший 32 символів; видаліть його або згенеруйте сильний break-glass token"
-  else
-    ok "ADMIN_DASHBOARD_TOKEN має достатню довжину"
-  fi
-else
-  ok "emergency ADMIN_DASHBOARD_TOKEN не налаштований"
+if [ -n "$(env_get dashboard/.env.production ADMIN_DASHBOARD_TOKEN || true)" ]; then
+  warn "ADMIN_DASHBOARD_TOKEN більше не використовується (вхід лише через Discord); видаліть цей рядок"
 fi
 
 PUBLIC_URL_VALUE="$(env_get .env DASHBOARD_PUBLIC_URL || true)"

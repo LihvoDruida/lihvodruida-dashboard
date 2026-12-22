@@ -63,7 +63,6 @@ SCHEMA: list[Setting] = [
     S('INTERNAL_PROFILE_LOOKUP_TOKEN', ('dashboard',), 'Внутрішні секрети', 'Токен внутрішнього пошуку профілів.', 'secret', generate=32, min_len=24),
     S('RAID_LIFECYCLE_SECRET', ('dashboard',), 'Внутрішні секрети', 'Токен cron для життєвого циклу рейдів.', 'secret', generate=32, min_len=24),
     S('PROFILE_REFRESH_SECRET', ('dashboard',), 'Внутрішні секрети', 'Токен cron для оновлення профілів.', 'secret', generate=32, min_len=24),
-    S('ADMIN_DASHBOARD_TOKEN', ('dashboard',), 'Внутрішні секрети', 'Аварійний вхід власника; залиште порожнім, якщо не потрібен.', 'secret', min_len=32),
     # --- Значення першого запуску (не змінювати) --------------------------------
     S('POSTGRES_PASSWORD', ('root',), 'База даних', 'Пароль PostgreSQL. Після першого запуску змінюється лише разом з роллю в базі.', 'secret', required=True, generate=24, min_len=16, immutable=True),
     S('DATABASE_URL', ('dashboard',), 'База даних', 'Рядок підключення панелі; пароль має збігатися з POSTGRES_PASSWORD.', 'secret', required=True, immutable=True),

@@ -175,7 +175,7 @@ ok(botServer.includes('isRoutineInvalidSignatureProbe') && botServer.includes('i
 ok(read('dashboard/src/lib/securityLogDiscord.ts').includes('routine_discord_signature_probe'), 'routine Discord signature probes must not be mirrored into the Discord security-log channel');
 ok(botLogger.includes('requestId: typeof clean.requestId') && botLogger.includes('method: typeof clean.method') && botLogger.includes('ip: typeof clean.ip') && botLogger.includes('eventName'), 'bot log sink must preserve request correlation, method/path/IP and explicit diagnostic event names');
 ok(interactionRoute.includes('discord.interaction.signature_rejected') && interactionRoute.includes('discordSignatureDiagnostics') && interactionRoute.includes('ed25519Length'), 'dashboard interaction verifier must persist non-secret rejection diagnostics for defense-in-depth');
-ok(auth.includes('expected.length < 32') && auth.includes('provided.length < 32'), 'emergency administrator token must reject weak short secrets');
+ok(!auth.includes('ADMIN_DASHBOARD_TOKEN') && !fs.existsSync(path.join(repoRoot, 'dashboard/src/app/api/auth/login/route.ts')), 'Discord must stay the only sign-in method; no shared administrator key');
 ok(security.includes('x-real-ip') && security.includes('isTrustedCloudflareRequest'), 'client IP must prefer proxy-pinned X-Real-IP and trust CF IP only with marker');
 ok(geo.includes('x-mistblossom-country') && geo.includes('isTrustedCloudflareRequest'), 'geo policy must consume trusted proxy country metadata');
 

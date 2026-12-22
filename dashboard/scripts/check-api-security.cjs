@@ -35,9 +35,6 @@ for (const file of walk(apiRoot).filter((name) => name.endsWith(`${path.sep}rout
   // Public mutation endpoints are intentionally tiny and must carry their own
   // abuse/CSRF/signature controls. Keeping this allowlist explicit makes a new
   // unauthenticated mutation fail CI instead of silently becoming public.
-  if (rel === 'auth/login/route.ts') {
-    if (source.includes('verifyTrustedOrigin(') && source.includes('checkRateLimit(') && source.includes('verifyToken(')) continue;
-  }
   if (rel === 'auth/logout/route.ts') {
     if (source.includes('clearSession(') && source.includes('expireAuthCookies(')) continue;
   }

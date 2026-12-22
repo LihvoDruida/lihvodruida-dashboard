@@ -60,7 +60,7 @@ const mods = {
     openRuntimeCircuit:()=>{circuitOpen=true;},runtimeCircuitOpen:()=>circuitOpen,
     singleFlight:async (_key,fn)=>fn(),withTimeout:async p=>p,
   },
-  '@/lib/authAccessPolicy':{ensureAuthAccessRequiredRole:async()=>{},evaluateAuthAccessPolicy:()=>({allowed:true}),getAuthAccessPolicy:async()=>({enabled:true,allowEmergencyTokenLogin:false})},
+  '@/lib/authAccessPolicy':{ensureAuthAccessRequiredRole:async()=>{},evaluateAuthAccessPolicy:()=>({allowed:true}),getAuthAccessPolicy:async()=>({enabled:true})},
   '@/lib/discordNewcomerBootstrap':{ensureDiscordNewcomerBootstrapRole:async()=>bootstrapAssigned?{assigned:true,roleId:'555555555555555555'}:{assigned:false}},
   '@/lib/dashboardRedirects':redirects,
   '@/lib/authCookieNames':{BNET_OAUTH_STATE_COOKIE:'__Host-mistblossom_bnet_state',LEGACY_BNET_OAUTH_STATE_COOKIE:'mistblossom_bnet_state'},
