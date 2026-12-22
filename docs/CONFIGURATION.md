@@ -1,6 +1,6 @@
 # Налаштування
 
-Чинний порядок і сумісні версії: [Dashboard 3.25.0 / Site 4.7.0](RELEASE_INSTALL_2026-10-19_UA.md).
+Чинний порядок і сумісні версії: [Dashboard 3.25.1 / Site 4.7.1](RELEASE_INSTALL_2026-10-19_UA.md).
 
 ## Найпростіше: `make configure`
 
@@ -58,7 +58,7 @@ make configure KEY=CURSEFORGE_API_KEY   # змінити одне значенн
 | `LETSENCRYPT_EMAIL` | так | адреса для сповіщень про закінчення сертифіката |
 | `IMAGE_TAG` | ні | тег образів, типово `latest` |
 | `BOT_LOG_LEVEL` | ні | `info` / `debug` |
-| `NEXT_SECURITY_VERSION` | ні | security-patched Next.js для production Docker build; релізний preset `16.3.5` |
+| `NEXT_SECURITY_VERSION` | ні | security-patched Next.js для production Docker build; релізний preset `16.5.3` |
 
 ---
 

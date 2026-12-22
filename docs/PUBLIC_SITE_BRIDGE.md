@@ -5,6 +5,8 @@ The VPS is the source of truth for recruitment, roster and guild raid data.
 
 ## Public endpoints
 
+Machine-readable contract: [`dashboard/docs/openapi/site-bridge.json`](../dashboard/docs/openapi/site-bridge.json) (OpenAPI 3.1). Change it together with the routes; `npm run check:openapi` fails on drift.
+
 - `GET /api/site/guild` — sanitized roster, guild raid progression/rankings and published scheduled raids.
 - `GET /api/site/applications` — sanitized recruitment status list. Discord, BattleTag and availability text are never returned.
 - `POST /api/site/applications` — validated application intake from allowed public-site origins.

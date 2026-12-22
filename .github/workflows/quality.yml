@@ -1,0 +1,85 @@
+name: Dashboard quality
+on:
+  push:
+  pull_request:
+  schedule:
+    # New advisories appear without any commit; re-audit weekly.
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dashboard-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+jobs:
+  dashboard:
+    name: Lint, checks and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      # The welcome-card renderer tests use the same fallback fonts as the Docker image.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fontconfig fonts-dejavu-core
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build:ci
+
+  database:
+    name: Integration tests on real PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      # Starts and removes its own disposable postgres container.
+      - run: npm run test:db:docker
+
+  bot:
+    name: Bot tests and deployment scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+        working-directory: bot
+      - run: npm test
+        working-directory: bot
+      - name: Shell and Python syntax
+        run: |
+          find deploy -name '*.sh' -print0 | xargs -0 -n1 bash -n
+          python3 -m compileall -q deploy
+
+  audit:
+    name: Production dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: npm audit --omit=dev --audit-level=high
+        working-directory: dashboard
+      - run: npm audit --omit=dev --audit-level=high
+        working-directory: bot

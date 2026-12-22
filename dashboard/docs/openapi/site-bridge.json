@@ -1,0 +1,1155 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Mistblossom · міст для публічного сайту",
+    "version": "2",
+    "description": "Контракт mistblossom.site-bridge.v2 між дашбордом і сайтом. Токен — PUBLIC_SITE_BRIDGE_TOKEN."
+  },
+  "servers": [
+    {
+      "url": "http://dashboard:3000",
+      "description": "Приватна мережа Compose"
+    }
+  ],
+  "paths": {
+    "/api/site/status": {
+      "get": {
+        "summary": "Готовність, схеми та можливості",
+        "security": [
+          {
+            "bridgeToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Готово.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Недійсний токен.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "База недоступна.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/site/sync": {
+      "get": {
+        "summary": "Ревізії ресурсів",
+        "security": [
+          {
+            "bridgeToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Поточні ревізії.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncRevisions"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Недійсний токен.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "База недоступна.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/site/guild": {
+      "get": {
+        "summary": "Публічний знімок гільдії",
+        "security": [
+          {},
+          {
+            "bridgeToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Знімок.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Guild"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Ліміт запитів без токена.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Дані недоступні.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "options": {
+        "summary": "CORS preflight",
+        "security": [
+          {}
+        ],
+        "responses": {
+          "204": {
+            "description": "Дозволені методи й заголовки."
+          }
+        }
+      }
+    },
+    "/api/site/content": {
+      "get": {
+        "summary": "Опубліковані матеріали CMS, по 20 на сторінку",
+        "security": [
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Сторінка матеріалів.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Content"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Контент недоступний.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "options": {
+        "summary": "CORS preflight",
+        "security": [
+          {}
+        ],
+        "responses": {
+          "204": {
+            "description": "Дозволені методи й заголовки."
+          }
+        }
+      }
+    },
+    "/api/site/owner": {
+      "get": {
+        "summary": "Персонажі власника сервера",
+        "security": [
+          {
+            "bridgeToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Знімок.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Owner"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Недійсний токен.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Дані недоступні.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/site/communities": {
+      "get": {
+        "summary": "Блок спільнот головної сторінки",
+        "security": [
+          {
+            "bridgeToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Блок.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Communities"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Недійсний токен.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Дані недоступні.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/site/media/{id}": {
+      "get": {
+        "summary": "Обкладинка за SHA-256",
+        "security": [
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Байти зображення.",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Немає такого файлу."
+          },
+          "503": {
+            "description": "База недоступна."
+          }
+        }
+      }
+    },
+    "/api/site/applications": {
+      "get": {
+        "summary": "Публічні статуси заявок",
+        "security": [
+          {},
+          {
+            "bridgeToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          {
+            "name": "class",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created",
+                "updated"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список без контактів.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Applications"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Ліміт запитів без токена.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Помилка сховища.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Створити заявку",
+        "security": [
+          {
+            "bridgeToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Дубль.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Створено.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некоректні поля.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Недійсний токен або Origin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Тіло понад 16 KiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Ліміт: 4 за 10 хв, 10 за годину.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Не збережено.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "options": {
+        "summary": "CORS preflight",
+        "security": [
+          {}
+        ],
+        "responses": {
+          "204": {
+            "description": "Дозволені методи й заголовки."
+          },
+          "403": {
+            "description": "Origin не дозволено.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bridgeToken": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "Failure": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "code": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "required": [
+          "ok",
+          "protocol",
+          "store",
+          "schemas",
+          "capabilities"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "protocol": {
+            "const": "mistblossom.site-bridge.v2"
+          },
+          "store": {
+            "const": "postgres"
+          },
+          "schemas": {
+            "type": "object",
+            "required": [
+              "guild",
+              "applications",
+              "content",
+              "owner",
+              "communities"
+            ],
+            "properties": {
+              "guild": {
+                "const": "mistblossom.public-guild.v1"
+              },
+              "applications": {
+                "const": "mistblossom.public-applications.v1"
+              },
+              "content": {
+                "const": "mistblossom.public-content.v2"
+              },
+              "owner": {
+                "const": "mistblossom.public-owner.v1"
+              },
+              "communities": {
+                "const": "mistblossom.public-communities.v1"
+              }
+            }
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "guild:read",
+                "applications:read",
+                "applications:submit",
+                "content:read",
+                "media:read",
+                "sync:revisions:v1",
+                "guild:raid-history:v2",
+                "owner:characters:v1",
+                "communities:read:v1"
+              ]
+            }
+          }
+        }
+      },
+      "SyncRevisions": {
+        "type": "object",
+        "required": [
+          "schema",
+          "resources",
+          "checked_at"
+        ],
+        "properties": {
+          "schema": {
+            "const": "mistblossom.public-sync.v1"
+          },
+          "resources": {
+            "type": "object",
+            "required": [
+              "content",
+              "guild",
+              "applications"
+            ],
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "guild": {
+                "type": "string"
+              },
+              "applications": {
+                "type": "string"
+              }
+            }
+          },
+          "checked_at": {
+            "type": "string"
+          }
+        }
+      },
+      "Guild": {
+        "type": "object",
+        "required": [
+          "schema",
+          "metadata",
+          "guild",
+          "members",
+          "raid_progression"
+        ],
+        "properties": {
+          "schema": {
+            "const": "mistblossom.public-guild.v1"
+          },
+          "metadata": {
+            "type": "object",
+            "required": [
+              "updated_at"
+            ],
+            "properties": {
+              "updated_at": {
+                "type": "string"
+              }
+            }
+          },
+          "guild": {
+            "type": "object",
+            "required": [
+              "name",
+              "realm",
+              "member_count"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "realm": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "slug"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  }
+                }
+              },
+              "member_count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "rank",
+                "character"
+              ],
+              "properties": {
+                "rank": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "character": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "realm"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "realm": {
+                      "type": "object",
+                      "required": [
+                        "slug"
+                      ],
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "raid_progression": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "total_bosses",
+                "normal_bosses_killed",
+                "heroic_bosses_killed",
+                "mythic_bosses_killed"
+              ],
+              "properties": {
+                "total_bosses": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "normal_bosses_killed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "heroic_bosses_killed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "mythic_bosses_killed": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "Content": {
+        "type": "object",
+        "required": [
+          "schema",
+          "revision",
+          "total",
+          "next_page",
+          "items"
+        ],
+        "properties": {
+          "schema": {
+            "const": "mistblossom.public-content.v2"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_page": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "slug",
+                "title",
+                "description",
+                "body",
+                "date",
+                "tags"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Owner": {
+        "type": "object",
+        "required": [
+          "schema",
+          "generated_at",
+          "updated_at",
+          "characters"
+        ],
+        "properties": {
+          "schema": {
+            "const": "mistblossom.public-owner.v1"
+          },
+          "generated_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "characters": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "isMain",
+                "edition",
+                "realm",
+                "region",
+                "link"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "isMain": {
+                  "type": "boolean"
+                },
+                "edition": {
+                  "type": "string",
+                  "enum": [
+                    "retail",
+                    "forever"
+                  ]
+                },
+                "realm": {
+                  "type": "string"
+                },
+                "region": {
+                  "type": "string"
+                },
+                "link": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Communities": {
+        "type": "object",
+        "required": [
+          "schema",
+          "revision",
+          "updated_at",
+          "items"
+        ],
+        "properties": {
+          "schema": {
+            "const": "mistblossom.public-communities.v1"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "Applications": {
+        "type": "object",
+        "required": [
+          "schema",
+          "updated_at",
+          "counts",
+          "items"
+        ],
+        "properties": {
+          "schema": {
+            "const": "mistblossom.public-applications.v1"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "counts": {
+            "type": "object",
+            "required": [
+              "all",
+              "review",
+              "accepted",
+              "declined"
+            ],
+            "properties": {
+              "all": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "review": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "accepted": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "declined": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "number",
+                "character_name",
+                "status_key"
+              ],
+              "properties": {
+                "number": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "character_name": {
+                  "type": "string"
+                },
+                "status_key": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ApplicationInput": {
+        "type": "object",
+        "required": [
+          "characterName",
+          "realm",
+          "faction",
+          "className",
+          "discord",
+          "availability",
+          "sourceCreator",
+          "consent"
+        ],
+        "properties": {
+          "characterName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 12
+          },
+          "realm": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 32
+          },
+          "faction": {
+            "type": "string",
+            "enum": [
+              "Alliance",
+              "Horde"
+            ]
+          },
+          "className": {
+            "type": "string",
+            "enum": [
+              "Warrior",
+              "Paladin",
+              "Hunter",
+              "Rogue",
+              "Priest",
+              "Death Knight",
+              "Shaman",
+              "Mage",
+              "Warlock",
+              "Monk",
+              "Druid",
+              "Demon Hunter",
+              "Evoker"
+            ]
+          },
+          "discord": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 32,
+            "description": "Username без @."
+          },
+          "battleTag": {
+            "type": "string",
+            "maxLength": 19,
+            "description": "Name#12345; обов’язковий для Horde."
+          },
+          "availability": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1200
+          },
+          "sourceCreator": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "sourcePlatform": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Обов’язкова, якщо sourceCreator не «Інше»."
+          },
+          "sourceOther": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Обов’язкове, якщо sourceCreator — «Інше»."
+          },
+          "consent": {
+            "description": "true або \"on\"",
+            "enum": [
+              true,
+              "on"
+            ]
+          }
+        }
+      },
+      "Receipt": {
+        "type": "object",
+        "required": [
+          "ok",
+          "duplicate",
+          "application_number",
+          "number",
+          "tracking_number",
+          "status_key",
+          "status_text"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "duplicate": {
+            "type": "boolean"
+          },
+          "application_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tracking_number": {
+            "type": "string"
+          },
+          "status_key": {
+            "type": "string"
+          },
+          "status_text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
