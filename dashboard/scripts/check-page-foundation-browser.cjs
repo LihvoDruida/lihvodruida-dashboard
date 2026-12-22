@@ -45,7 +45,7 @@ return <Container label="Еталонний інтерфейс" sidebar={<nav cl
     const origin = `http://127.0.0.1:${server.address().port}`;
     for (const [width, height] of [[1920, 1080], [1440, 1000], [1024, 900], [768, 1024], [390, 844]]) {
       await page.setViewportSize({ width, height }); await page.goto(origin);
-      assert.equal(await page.locator("#directory li").count(), 3);
+      assert.equal(await page.locator('section[aria-labelledby="directory"] li').count(), 3);
       assert.equal(await page.locator('.management-nav a[aria-current="page"]').count(), 1);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `overflow at ${width}px`);
       const summary = page.locator("summary"); await summary.click(); await page.keyboard.press("Tab"); await page.keyboard.press("Escape");
