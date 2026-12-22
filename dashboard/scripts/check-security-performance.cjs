@@ -101,7 +101,7 @@ ok(dockerfile.includes('npm install --no-save --package-lock=false') && dockerfi
 ok(!dockerfile.includes("require(pkg+'/package.json')") && dockerfile.includes("path.join(process.cwd(),'node_modules',pkg,'package.json')"), 'Docker overlay verifier must read package manifests from node_modules without relying on package.json subpath exports');
 ok(dockerfile.includes('MISTBLOSSOM_EXPECTED_NEXT_VERSION=${NEXT_SECURITY_VERSION}') && dockerfile.includes('MISTBLOSSOM_EXPECTED_REACT_VERSION=${REACT_SECURITY_VERSION}') && dockerfile.includes('MISTBLOSSOM_EXPECTED_SHARP_VERSION=${SHARP_SECURITY_VERSION}'), 'builder must expose expected security overlay versions to CI');
 ok(!dockerfile.includes('/repo/dashboard/scripts ./dashboard/scripts') && dockerfile.includes('scripts/db-init.mjs'), 'runtime image must not copy the whole CI/build scripts directory');
-ok(envExample.includes('NEXT_SECURITY_VERSION=16.5.3') && envExample.includes('REACT_SECURITY_VERSION=19.2.8') && envExample.includes('SHARP_SECURITY_VERSION=0.35.6'), 'root env example must pin approved Next/React/Sharp security releases');
+ok(envExample.includes('NEXT_SECURITY_VERSION=16.5.3') && envExample.includes('REACT_SECURITY_VERSION=19.3.1') && envExample.includes('SHARP_SECURITY_VERSION=0.35.6'), 'root env example must pin approved Next/React/Sharp security releases');
 ok(envExample.includes('SECURITY_REQUIRE_CLOUDFLARE=strict') && envExample.includes('SECURITY_STRICT_ORIGIN_CHECKS=true'), 'root env example must default production edge/CSRF enforcement to strict');
 ok(
   packageJson.dependencies?.next === lockRoot.dependencies?.next,
