@@ -159,7 +159,7 @@
   "dependencies": {
     "@mistblossom/discord-contract": "file:../shared",
     "next": "16.5.3",
-    "pg": "^8.23.0",
+    "pg": "^8.23.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-markdown": "10.1.0",
@@ -167,7 +167,7 @@
     "sharp": "0.35.6"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.10",
+    "@electric-sql/pglite": "0.6.3",
     "@types/node": "25.9.1",
     "@types/pg": "^8.23.1",
     "@types/react": "19.2.15",
