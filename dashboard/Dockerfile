@@ -22,7 +22,7 @@ ARG NODE_IMAGE_REPOSITORY=public.ecr.aws/docker/library/node
 # the production image replaces only Next.js with the currently approved
 # patched release before build. CI below verifies that the overlay happened.
 ARG NEXT_SECURITY_VERSION=16.5.3
-ARG REACT_SECURITY_VERSION=19.2.8
+ARG REACT_SECURITY_VERSION=19.3.1
 ARG SHARP_SECURITY_VERSION=0.35.6
 
 # Native renderer tests and production use the same fallback font package.

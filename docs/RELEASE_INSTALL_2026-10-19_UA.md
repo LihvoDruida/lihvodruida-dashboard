@@ -45,7 +45,7 @@ chmod 600 .env
 зі scopes `identify email guilds.members.read`. Налаштувати bot token та правильний `DISCORD_GUILD_ID`.
 Серверний CurseForge key задається лише в Site `.env`.
 
-На чинному сервері перед `make check` оновити в `/srv/mistblossom/.env`: `NEXT_SECURITY_VERSION=16.5.3`, `SHARP_SECURITY_VERSION=0.35.6`.
+На чинному сервері перед `make check` оновити в `/srv/mistblossom/.env`: `NEXT_SECURITY_VERSION=16.5.3`, `REACT_SECURITY_VERSION=19.3.1`, `SHARP_SECURITY_VERSION=0.35.6`.
 Старі значення мають критичні вразливості, перекривають версії з `package.json` під час збірки образу, тому передперевірка їх відхиляє.
 
 ```bash

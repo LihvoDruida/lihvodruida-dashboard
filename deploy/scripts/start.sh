@@ -333,7 +333,7 @@ else
 fi
 
 REACT_SECURITY_VALUE="$(env_get .env REACT_SECURITY_VERSION || true)"
-REACT_SECURITY_VALUE="${REACT_SECURITY_VALUE:-19.2.8}"
+REACT_SECURITY_VALUE="${REACT_SECURITY_VALUE:-19.3.1}"
 if version_at_least "$REACT_SECURITY_VALUE" "19.2.8"; then
   ok "React security overlay: $REACT_SECURITY_VALUE"
 else
