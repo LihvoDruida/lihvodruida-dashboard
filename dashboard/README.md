@@ -1,4 +1,4 @@
-# Dashboard 3.25.0
+# Dashboard 3.25.1
 
 [Чинна інструкція парного релізу](../docs/RELEASE_INSTALL_2026-10-19_UA.md).
 

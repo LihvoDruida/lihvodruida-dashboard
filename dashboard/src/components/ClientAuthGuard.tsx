@@ -7,22 +7,16 @@ const LOGOUT_STORAGE_KEY = "mistblossom:dashboard:logout";
 const LAST_AUTH_CHECK_KEY = "mistblossom:dashboard:last-auth-check";
 const MIN_AUTH_CHECK_MS = 20_000;
 
+/** Pages that guests may read. Must match isProtectedPagePath in src/proxy.ts. */
+function isPublicViewPath(pathname: string) {
+  if (["/", "/raids", "/guild", "/polls"].includes(pathname)) return true;
+  if (/^\/raids\/[^/]+$/.test(pathname)) return !["/raids/new", "/raids/bench-priority"].includes(pathname);
+  return /^\/polls\/[^/]+$/.test(pathname) && pathname !== "/polls/new";
+}
+
 function isProtectedPath(pathname: string) {
-  if (
-    !pathname ||
-    pathname === "/login" ||
-    pathname.startsWith("/privacy") ||
-    pathname.startsWith("/terms")
-  )
-    return false;
-  if (pathname.startsWith("/_next") || pathname.startsWith("/api"))
-    return false;
-  return (
-    pathname === "/" ||
-    /^\/(dashboard|admin|applications|guild|profile|profiles|raids|polls|roster|discord|content)(?:\/|$)/.test(
-      pathname,
-    )
-  );
+  return !isPublicViewPath(pathname) &&
+    /^\/(?:dashboard|applications|guild|profile|profiles|raids|polls|roster|discord|content)(?:\/|$)/.test(pathname);
 }
 
 function loginTarget() {
@@ -85,10 +79,10 @@ export default function ClientAuthGuard() {
   const lastCheck = useRef(0);
 
   useEffect(() => {
-    if (!isProtectedPath(window.location.pathname)) return;
-
     async function verify(reason: string, force = false) {
-      if (inFlight.current) return;
+      // The guard lives in the root layout, so the path is read on every event:
+      // client navigation can move between public and protected pages.
+      if (inFlight.current || !isProtectedPath(window.location.pathname)) return;
       const now = Date.now();
       if (!force && now - lastCheck.current < MIN_AUTH_CHECK_MS) return;
       lastCheck.current = now;
@@ -111,9 +105,11 @@ export default function ClientAuthGuard() {
     }
 
     function onStorage(event: StorageEvent) {
-      if (event.key === LOGOUT_STORAGE_KEY && event.newValue) {
-        redirectToLogin("logout");
-      }
+      if (event.key !== LOGOUT_STORAGE_KEY || !event.newValue) return;
+      const { pathname } = window.location;
+      if (isProtectedPath(pathname)) redirectToLogin("logout");
+      // A public page may still show a member's extra data; render it as a guest.
+      else if (isPublicViewPath(pathname)) window.location.reload();
     }
 
     function onFocus() {

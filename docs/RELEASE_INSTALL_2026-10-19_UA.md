@@ -1,7 +1,7 @@
-# Встановлення та оновлення Dashboard 3.25.0 / Site 4.7.0
+# Встановлення та оновлення Dashboard 3.25.1 / Site 4.7.1
 
-Основна інструкція встановлення; оновлено 10.11.2026. Bot — 3.6.9 без змін.
-Окремий Site 4.7.0 не входить у цей архів. Він уже не використовує стрімерів і не вимагає `streamers:read:v1`; Site 4.6.x із Dashboard 3.18+ не проходить передперевірку `make deploy` (`dashboard_capabilities_missing`), тому його потрібно оновити до 4.7.0.
+Основна інструкція встановлення; оновлено 22.12.2026. Bot — 3.6.9 без змін.
+Окремий Site 4.7.1 не входить у цей архів. Він уже не використовує стрімерів і не вимагає `streamers:read:v1`; Site 4.6.x із Dashboard 3.18+ не проходить передперевірку `make deploy` (`dashboard_capabilities_missing`), тому його потрібно оновити до 4.7.0.
 Порядок: резервна копія → Dashboard → cron → Site → перевірка.
 Історичні нотатки інших релізів не задають поточні версії, команди або env.
 
@@ -44,6 +44,9 @@ chmod 600 .env
 Зареєструвати в Discord точний callback `${DASHBOARD_URL}/api/auth/discord/callback`
 зі scopes `identify email guilds.members.read`. Налаштувати bot token та правильний `DISCORD_GUILD_ID`.
 Серверний CurseForge key задається лише в Site `.env`.
+
+На чинному сервері перед `make check` оновити в `/srv/mistblossom/.env`: `NEXT_SECURITY_VERSION=16.5.3`, `SHARP_SECURITY_VERSION=0.35.6`.
+Старі значення мають критичні вразливості, перекривають версії з `package.json` під час збірки образу, тому передперевірка їх відхиляє.
 
 ```bash
 cd /srv/mistblossom

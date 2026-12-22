@@ -33,6 +33,10 @@ module.exports = function subject(pool, store, groups, mode = 'postgres', profil
     '@/lib/characterDataStore': canonical, '@/lib/characterRaidProgress': raidProgress,
     '@/lib/runtimeResilience': resilience,
     '@/lib/storageAccess': { storageWrite: (_type, _key, writer) => writer() },
+    // Pure modules used by the profile normalizers: always the real implementation.
+    '@/lib/wowEdition': load('src/lib/wowEdition.ts').exports,
+    '@/lib/profileCharacterOrder': load('src/lib/profileCharacterOrder.ts').exports,
+    '@/lib/discordNotificationPreferences': load('src/lib/discordNotificationPreferences.ts', { '@/lib/documentDb': storage, '@/lib/db/documentValues': compat, '@/lib/storageAccess': { storageWrite: (_type, _key, writer) => writer() } }).exports,
   };
   const profiles = load(profileModule, deps).exports;
   const directory = load('src/lib/profileDirectory.ts', {

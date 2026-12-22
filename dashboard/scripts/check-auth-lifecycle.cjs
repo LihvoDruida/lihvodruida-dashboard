@@ -208,7 +208,7 @@ function loadTs(relative, mocks = {}) {
     assert.doesNotMatch(session, /getStoredSession\(/);
   });
   await check("all protected site areas receive client session checks", () => {
-    for (const name of ["dashboard", "polls", "roster", "admin", "discord", "guild"]) assert.ok(guard.includes(name), `missing ${name}`);
+    for (const name of ["dashboard", "applications", "content", "profile", "raids", "polls", "roster", "discord", "guild"]) assert.ok(guard.includes(name), `missing ${name}`);
   });
   await check("client does not trust 303 or use logout-by-GET fallback", () => {
     assert.match(logoutClient, /X-Dashboard-Session/);

@@ -28,7 +28,7 @@ const checks = [
   ["template landscape is bundled locally", css.includes('/assets/img/auth/forever-landscape.avif') && fs.existsSync(path.join(root, "public/assets/img/auth/forever-landscape.avif"))],
   ["template navy, gold and ember styling is scoped to login", tokens.includes("--auth-navy: #0c1734;") && tokens.includes("--auth-gold: #d8b25e;") && css.includes("var(--auth-navy)") && css.includes("var(--auth-gold)") && css.includes("#8e1b16")],
   ["login skips decorative starfield initialization", read("public/js/dashboard-starfield.js").includes('document.querySelector(".login-screen, .guild-agreement-screen")')],
-  ["emergency owner access remains conditional", page.includes("authPolicy.allowEmergencyTokenLogin") && page.includes("{hasTokenFallback ? (") && page.includes('action="/api/auth/login"')],
+  ["Discord is the only sign-in method", !page.includes("<form") && !page.includes("ADMIN_DASHBOARD_TOKEN") && !css.includes(".login-token") && !fs.existsSync(path.join(root, "src/app/api/auth/login/route.ts"))],
   ["logged out state is explicit", page.includes("loggedOut?: string") && page.includes("Сесію завершено.")],
   ["session-required error has purpose-specific copy", page.includes("session_required:") && page.includes("Після перевірки ролей повернемо тебе")],
   ["login uses the shared safe return-path validator", page.includes('safeDashboardReturnPath(params.next') && page.includes('scope: "discord-auth"')],

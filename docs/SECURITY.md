@@ -17,9 +17,9 @@ The effective root `.env` defaults are intentionally fail-closed:
 ```env
 SECURITY_REQUIRE_CLOUDFLARE=strict
 SECURITY_STRICT_ORIGIN_CHECKS=true
-NEXT_SECURITY_VERSION=16.3.5
+NEXT_SECURITY_VERSION=16.5.3
 REACT_SECURITY_VERSION=19.2.8
-SHARP_SECURITY_VERSION=0.35.4
+SHARP_SECURITY_VERSION=0.35.6
 ```
 
 `make up` rejects explicit insecure overrides. Real `.env` files are automatically tightened to mode `0600` during deploy preflight.
@@ -73,7 +73,6 @@ Rotate immediately if a secret may have appeared in logs, screenshots, shell his
 - Discord bot token, OAuth client secret and application credentials;
 - GitHub content/API token;
 - Battle.net client secret;
-- emergency `ADMIN_DASHBOARD_TOKEN` (normally leave empty);
 - PostgreSQL password (change the database role first, then update env files).
 
 Do not merely change `POSTGRES_PASSWORD` in `.env` on an existing volume; that does not update the already-created PostgreSQL role.
@@ -84,7 +83,7 @@ If compromise is suspected:
 
 1. Preserve logs and take a database backup/snapshot before destructive cleanup when safe to do so.
 2. Revoke/rotate external tokens first (Discord/GitHub/OAuth), then internal/session secrets.
-3. Terminate unauthorized sessions and disable emergency token login.
+3. Terminate unauthorized sessions (rotating `SESSION_SECRET` ends all of them).
 4. Inspect `docker compose ps`, `docker compose logs`, `journalctl`, SSH auth logs, `ss -lntup`, crontabs/systemd timers, authorized keys, and recently changed files.
 5. Rebuild containers from a known-good commit; do not trust a possibly modified running filesystem.
 6. Restore data only from a checksum-verified backup known to predate compromise.

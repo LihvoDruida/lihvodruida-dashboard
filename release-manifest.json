@@ -1,6 +1,6 @@
 {
-  "dashboard": "3.25.0",
-  "site": "4.7.0",
+  "dashboard": "3.25.1",
+  "site": "4.7.1",
   "bot": "3.6.9",
   "siteScripts": [
     "dev",

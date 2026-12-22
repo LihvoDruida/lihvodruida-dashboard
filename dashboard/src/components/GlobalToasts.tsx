@@ -423,11 +423,6 @@ const LOGIN_ERROR_MESSAGES: Record<string, Omit<Toast, "id">> = {
     title: "Забагато спроб входу",
     message: "Зачекай кілька хвилин і повтори авторизацію.",
   },
-  token: {
-    tone: "error",
-    title: "Вхід не виконано",
-    message: "Резервний ключ недійсний або застарів.",
-  },
   session_required: {
     tone: "warning",
     title: "Потрібен вхід",

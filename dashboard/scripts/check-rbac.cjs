@@ -16,7 +16,7 @@ function subject({ groups = [], policy = {}, failure = false } = {}) {
       listAccessGroupsForManagement: async () => { if (failure) throw Error("offline"); return groups; },
       applyAccessGroupToSession: (session, group, isServerOwner) => ({ ...session, role: group.role, groupId: group.id, permissions: group.permissions, isServerOwner }),
     },
-    "@/lib/authAccessPolicy": { getAuthAccessPolicy: async options => { assert.equal(options.strict, true); return { allowServerOwner: true, allowEmergencyTokenLogin: false, roleGroupMappings: [{ roleId: member.discordRoleIds[0], groupId: "custom" }], ...policy }; } },
+    "@/lib/authAccessPolicy": { getAuthAccessPolicy: async options => { assert.equal(options.strict, true); return { allowServerOwner: true, roleGroupMappings: [{ roleId: member.discordRoleIds[0], groupId: "custom" }], ...policy }; } },
     "@/lib/runtimeResilience": { withTimeout: promise => promise },
     "@/lib/security": { logDashboardEvent() {} },
   }).exports;
@@ -77,9 +77,10 @@ function subject({ groups = [], policy = {}, failure = false } = {}) {
   await test("owner exception disabled by policy grants no implicit access", async () => {
     assert.equal(await subject({ policy: { allowServerOwner: false } }).refreshSessionAuthorization(owner), null);
   });
-  await test("legacy GitHub and disabled emergency sessions are denied", async () => {
+  await test("retired GitHub and emergency-key sessions are denied", async () => {
     assert.equal(await subject().refreshSessionAuthorization({ ...owner, provider: "github" }), null);
     assert.equal(await subject().refreshSessionAuthorization({ ...owner, provider: "token" }), null);
+    assert.equal(await subject({ groups: [group] }).refreshSessionAuthorization({ ...owner, provider: "token", groupId: "custom", impersonatedBy: "emergency-token" }), null);
   });
   await test("group preview uses current target rights and cannot recover owner rights", async () => {
     const result = await subject({ groups: [group] }).refreshSessionAuthorization({ ...owner, groupId: "custom", impersonatedBy: owner.id });

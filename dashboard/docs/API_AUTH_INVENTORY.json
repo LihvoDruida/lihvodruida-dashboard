@@ -95,14 +95,6 @@
     "note": "Handler-specific public/token contract; see source"
   },
   {
-    "route": "/api/auth/login",
-    "methods": [
-      "POST"
-    ],
-    "guards": [],
-    "note": "Handler-specific public/token contract; see source"
-  },
-  {
     "route": "/api/auth/logout",
     "methods": [
       "POST",

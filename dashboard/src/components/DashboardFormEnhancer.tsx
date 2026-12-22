@@ -178,12 +178,6 @@ function actionText(action: string) {
       title: "Вихід",
       message: "Завершуємо поточну сесію.",
     };
-  if (action.includes("/auth/login"))
-    return {
-      label: "Перевіряємо...",
-      title: "Перевіряємо доступ",
-      message: "Перевіряємо доступ і відкриваємо панель.",
-    };
   if (action.includes("/api/dashboard/logs/settings"))
     return {
       label: "Зберігаємо...",

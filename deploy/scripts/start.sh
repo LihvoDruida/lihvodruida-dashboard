@@ -276,15 +276,8 @@ else
   ok "Rules token HMAC використовує захищений fallback SESSION_SECRET"
 fi
 
-ADMIN_TOKEN_VALUE="$(env_get dashboard/.env.production ADMIN_DASHBOARD_TOKEN || true)"
-if [ -n "$ADMIN_TOKEN_VALUE" ]; then
-  if [ "${#ADMIN_TOKEN_VALUE}" -lt 32 ]; then
-    problem "ADMIN_DASHBOARD_TOKEN заданий, але коротший 32 символів; видаліть його або згенеруйте сильний break-glass token"
-  else
-    ok "ADMIN_DASHBOARD_TOKEN має достатню довжину"
-  fi
-else
-  ok "emergency ADMIN_DASHBOARD_TOKEN не налаштований"
+if [ -n "$(env_get dashboard/.env.production ADMIN_DASHBOARD_TOKEN || true)" ]; then
+  warn "ADMIN_DASHBOARD_TOKEN більше не використовується (вхід лише через Discord); видаліть цей рядок"
 fi
 
 PUBLIC_URL_VALUE="$(env_get .env DASHBOARD_PUBLIC_URL || true)"
@@ -332,11 +325,11 @@ NODE_IMAGE_REPOSITORY_VALUE="${NODE_IMAGE_REPOSITORY_VALUE:-public.ecr.aws/docke
 ok "Node.js base image repository: $NODE_IMAGE_REPOSITORY_VALUE"
 
 NEXT_SECURITY_VALUE="$(env_get .env NEXT_SECURITY_VERSION || true)"
-NEXT_SECURITY_VALUE="${NEXT_SECURITY_VALUE:-16.3.5}"
-if version_at_least "$NEXT_SECURITY_VALUE" "16.3.3"; then
+NEXT_SECURITY_VALUE="${NEXT_SECURITY_VALUE:-16.5.3}"
+if version_at_least "$NEXT_SECURITY_VALUE" "16.4.5"; then
   ok "Next.js security overlay: $NEXT_SECURITY_VALUE"
 else
-  problem "NEXT_SECURITY_VERSION=$NEXT_SECURITY_VALUE застарілий; потрібно >= 16.3.3"
+  problem "NEXT_SECURITY_VERSION=$NEXT_SECURITY_VALUE застарілий; потрібно >= 16.4.5"
 fi
 
 REACT_SECURITY_VALUE="$(env_get .env REACT_SECURITY_VERSION || true)"
@@ -348,11 +341,11 @@ else
 fi
 
 SHARP_SECURITY_VALUE="$(env_get .env SHARP_SECURITY_VERSION || true)"
-SHARP_SECURITY_VALUE="${SHARP_SECURITY_VALUE:-0.35.4}"
-if version_at_least "$SHARP_SECURITY_VALUE" "0.35.4"; then
+SHARP_SECURITY_VALUE="${SHARP_SECURITY_VALUE:-0.35.6}"
+if version_at_least "$SHARP_SECURITY_VALUE" "0.35.5"; then
   ok "Sharp/libheif security overlay: $SHARP_SECURITY_VALUE"
 else
-  problem "SHARP_SECURITY_VERSION=$SHARP_SECURITY_VALUE застарілий; потрібно >= 0.35.4"
+  problem "SHARP_SECURITY_VERSION=$SHARP_SECURITY_VALUE застарілий; потрібно >= 0.35.5"
 fi
 
 # --- Типова помилка з хостом бази ------------------------------------------

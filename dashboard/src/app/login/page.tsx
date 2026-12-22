@@ -14,7 +14,6 @@ import {
   normalizeRulesAcceptPath,
   rulesOnboardingStatus,
 } from "@/lib/rulesOnboarding";
-import { getAuthAccessPolicy } from "@/lib/authAccessPolicy";
 import { safeDashboardReturnPath } from "@/lib/dashboardRedirects";
 
 export const metadata = buildPageMetadata({
@@ -42,7 +41,6 @@ function errorText(error?: string) {
     discord_required: "Для входу потрібен Discord.",
     session_required:
       "Щоб продовжити, увійди через Discord. Після перевірки ролей повернемо тебе на потрібну сторінку.",
-    token: "Резервний ключ неправильний.",
     rate_limit: "Забагато спроб. Зачекай кілька хвилин.",
     geo_blocked: "Доступ із цієї країни зараз обмежено правилами спільноти.",
     required_discord_role:
@@ -54,8 +52,6 @@ function errorText(error?: string) {
     discord_banned: "Доступ закрито: Discord-акаунт заблокований на сервері.",
     security_check_failed:
       "Не вдалося безпечно перевірити Discord-сервер або ролі. Спробуй пізніше.",
-    token_disabled:
-      "Резервний вхід вимкнено правилами безпеки. Використай Discord.",
   };
 
   return map[error] || "Не вдалося увійти. Перевір доступ у Discord.";
@@ -126,12 +122,8 @@ export default async function LoginPage({
   }
 
   const guild = await getGuildBranding();
-  const authPolicy = await getAuthAccessPolicy();
   const error = errorText(params.error);
   const hasDiscord = Boolean(process.env.DISCORD_OAUTH_CLIENT_ID || process.env.DISCORD_CLIENT_ID);
-  const hasTokenFallback =
-    Boolean(process.env.ADMIN_DASHBOARD_TOKEN) &&
-    (!authPolicy.enabled || authPolicy.allowEmergencyTokenLogin);
 
   return (
     <main className="login-screen">
@@ -213,27 +205,6 @@ export default async function LoginPage({
               </div>
             )}
           </div>
-
-          {hasTokenFallback ? (
-            <details className="login-token">
-              <summary>Аварійний вхід власника</summary>
-              <form method="post" action="/api/auth/login">
-                <label htmlFor="token">Резервний ключ</label>
-                <div className="login-token__row">
-                  <input
-                    id="token"
-                    name="token"
-                    type="password"
-                    maxLength={512}
-                    placeholder="Введи резервний ключ"
-                    autoComplete="current-password"
-                  />
-                  <button className="btn primary" type="submit">Увійти</button>
-                </div>
-              </form>
-            </details>
-          ) : null}
-
         </div>
       </section>
     </main>
