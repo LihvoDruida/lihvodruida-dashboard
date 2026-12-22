@@ -22,9 +22,9 @@ fs.writeFileSync(file('navigation.ts'), "const router={refresh(){(window as any)
 fs.writeFileSync(file('server-only.ts'), 'export {};');
 fs.writeFileSync(file('server.tsx'), `
 import {renderToStaticMarkup} from 'react-dom/server';
-import Overview from '@/components/raids/RaidOverview';import Manage from '@/components/raids/RaidManageActions';
+import Container from '@/components/page/PageContainer';import Overview from '@/components/raids/RaidOverview';import Manage from '@/components/raids/RaidManageActions';
 import {RosterSideList} from '@/components/raids/RaidRoster';
-export const render=({raid,canManage,canSeeRoster}:any)=>renderToStaticMarkup(<><Overview raid={raid} showRosterDetails={canSeeRoster} showMemberItemLevels={canManage} showBenchPriorityMarkers={canManage} manageActions={canManage?<Manage raid={raid}/>:null}/>{canSeeRoster?<RosterSideList raid={raid} showItemLevel={canManage} showBenchPriorityMarkers={canManage}/>:null}</>);
+export const render=({raid,canManage,canSeeRoster}:any)=>renderToStaticMarkup(<Container label="Сторінка рейду"><Overview raid={raid} showRosterDetails={canSeeRoster} showMemberItemLevels={canManage} showBenchPriorityMarkers={canManage} manageActions={canManage?<Manage raid={raid}/>:null}/>{canSeeRoster?<RosterSideList raid={raid} showItemLevel={canManage} showBenchPriorityMarkers={canManage}/>:null}</Container>);
 `);
 fs.writeFileSync(file('entry.tsx'), `
 import {createRoot} from 'react-dom/client';
@@ -74,7 +74,7 @@ async function check(name, run) { await run(); passed++; scenarios.push(name); c
     if (url.pathname !== '/') { res.statusCode = 404; return res.end(); }
     const view = views[url.searchParams.get('view')];
     res.setHeader('content-type', 'text/html');
-    res.end('<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><body><main class="container">' + (view ? render(view) : '<div id="app"></div><script src="/app.js"></script>') + '</main></body></html>');
+    res.end('<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><body>' + (view ? render(view) : '<main id="app" class="container"></main><script src="/app.js"></script>') + '</body></html>');
   });
   server.unref(); server.listen(0, '127.0.0.1'); await once(server, 'listening');
   const origin = 'http://127.0.0.1:' + server.address().port;
